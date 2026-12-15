@@ -44,4 +44,12 @@
     <changeSet id="2" author="NCT">
         <sqlFile path="data/songs_data.sql" />
     </changeSet>
+    <!-- Book 65 (Jude) was seeded with testament 'NEW' instead of 'New',
+         which split it from the rest of the New Testament in book-info. -->
+    <changeSet id="20261215-fix-jude-testament" author="NCT">
+        <update tableName="bible" schemaName="public">
+            <column name="testament" value="New"/>
+            <where>testament = 'NEW'</where>
+        </update>
+    </changeSet>
 </databaseChangeLog>
