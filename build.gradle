@@ -10,7 +10,7 @@ version = '0.0.1-SNAPSHOT'
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(22)
+        languageVersion = JavaLanguageVersion.of(21)
     }
 }
 
@@ -40,10 +40,14 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-cache'
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.6.0'
-    implementation 'javax.xml.bind:jaxb-api:2.1'
 
 }
 
 tasks.named('test') {
     useJUnitPlatform()
+}
+
+// Only build the executable Spring Boot jar (no "-plain" jar) so build/libs has a single artifact.
+tasks.named('jar') {
+    enabled = false
 }

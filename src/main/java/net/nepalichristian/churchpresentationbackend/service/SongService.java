@@ -1,19 +1,30 @@
 package net.nepalichristian.churchpresentationbackend.service;
 
-import net.nepalichristian.churchpresentationbackend.dto.BookResponse;
-import net.nepalichristian.churchpresentationbackend.dto.SongDTO;
-import net.nepalichristian.churchpresentationbackend.dto.Verse;
-import net.nepalichristian.churchpresentationbackend.entity.Bible;
-import net.nepalichristian.churchpresentationbackend.entity.Song;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.IOException;
 import java.util.List;
+import net.nepalichristian.churchpresentationbackend.dto.SongDTO;
+import net.nepalichristian.churchpresentationbackend.dto.SongSummaryDTO;
 
 public interface SongService {
+
+  /** All non-deleted songs including lyrics. */
   List<SongDTO> getAllSongs();
+
+  /** All non-deleted songs without lyrics. */
+  List<SongSummaryDTO> getSongSummaries();
+
+  SongDTO getSong(int id);
+
   SongDTO createSong(SongDTO songDTO);
+
+  SongDTO updateSong(int id, SongDTO songDTO);
+
+  /** Soft-deletes the song by setting {@code deletedAt}. */
+  void deleteSong(int id);
+
   List<SongDTO> searchSongsByTitle(String title);
+
+  /** Case-insensitive search across title, song code and lyrics. */
+  List<SongSummaryDTO> searchSongs(String query);
+
   List<SongDTO> advancedSearch(String title, String songCode, String lyrics);
 }

@@ -1,17 +1,25 @@
-# Use the official OpenJDK image as a base
-FROM openjdk:22-jdk
+# syntax=docker/dockerfile:1
 
-# Set the working directory
-WORKDIR /backend
+# ---- Build stage ----
+FROM eclipse-temurin:21-jdk AS build
+WORKDIR /workspace
 
-COPY . /backend
+# Resolve Gradle and dependencies first so they are cached between source changes.
+COPY gradlew settings.gradle build.gradle ./
+COPY gradle ./gradle
+RUN chmod +x gradlew && ./gradlew --no-daemon dependencies > /dev/null
 
-CMD ["./gradlew", "clean", "bootJar"]
+COPY src ./src
+RUN ./gradlew --no-daemon bootJar -x test \
+    && cp build/libs/*.jar /workspace/app.jar
 
-COPY build/libs/church-presentation-backend-0.0.1-SNAPSHOT.jar app.jar
+# ---- Runtime stage ----
+FROM eclipse-temurin:21-jre
+WORKDIR /app
 
-# Expose the application port
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+COPY --from=build --chown=app:app /workspace/app.jar app.jar
+USER app
+
 EXPOSE 8080
-
-# Run the application
-ENTRYPOINT ["java", "-jar", "app.jar"]
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app/app.jar"]

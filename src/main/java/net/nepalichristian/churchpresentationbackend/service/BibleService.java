@@ -1,25 +1,13 @@
 package net.nepalichristian.churchpresentationbackend.service;
 
-import net.nepalichristian.churchpresentationbackend.dto.BookResponse;
-import net.nepalichristian.churchpresentationbackend.dto.Verse;
-import net.nepalichristian.churchpresentationbackend.entity.Bible;
-import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.File;
-import java.io.IOException;
 import java.util.List;
+import net.nepalichristian.churchpresentationbackend.dto.BibleVerseDTO;
+import net.nepalichristian.churchpresentationbackend.dto.BookResponse;
 
 public interface BibleService {
-  List<Bible> getVersesByBookAndChapter(int book, int chapter);
+
+  /** All rows (verses, headings, intro) for a chapter, in stored order. Empty if none. */
+  List<BibleVerseDTO> getChapter(int book, int chapter);
 
   List<BookResponse> getAllBooks();
-
-  public List<Verse> getVersesByBookAndChapter(Integer book, Integer chapter);
-
-  Bible saveVerse(Bible bibleVerse);
-
-  void loadBibleFromXml(File xmlFile);
-
-  void loadBibleFromXml(MultipartFile file) throws IOException;
 }
