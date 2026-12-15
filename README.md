@@ -1,8 +1,7 @@
 # Church Presentation Backend
 
 Spring Boot REST API that serves the Nepali Bible and Nepali hymns ("bhajan") to the
-[Church Presentation](../Church-Presentation-Frontend) Angular app, which projects songs and
-scripture during services.
+Church Presentation Angular frontend, which projects songs and scripture during services.
 
 - Java 21, Spring Boot 3.3, Gradle wrapper
 - PostgreSQL, schema and seed data managed by Liquibase (`src/main/resources/changelog/app_master.xml`)
@@ -35,7 +34,7 @@ Soft-deleted songs are excluded from every read endpoint.
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
 | GET | `/api/bible/book-info` | - | `[{bookId, testament, bookNepali, bookEnglish, bookShort, chapter}]`; `chapter` is the number of stored chapters **including chapter 0** |
-| GET | `/api/bible/{book}/{chapter}` | - | `[{id, book, chapter, verse, scripture, testament, bookShort, bookNepali, bookEnglish, version, isTitle}]`; `scripture` is HTML, `isTitle = 1` rows are section headings, chapter `0` is the book introduction |
+| GET | `/api/bible/{book}/{chapter}` | - | `[{id, book, chapter, verse, scripture, testament, bookShort, bookNepali, bookEnglish, version, isTitle}]`; `scripture` is HTML, `isTitle = 1` rows are section headings for the verse that follows, chapter `0` is the book introduction. Rows are returned in reading order |
 | GET | `/api/bible/verses/{book}/{chapter}` | - | Compact `[{verseNumber, verseText}]` |
 | POST | `/api/bible/upload` | admin | Not implemented yet, returns 501 |
 
@@ -79,7 +78,7 @@ Everything is configured with environment variables (see `.env.example`).
 Song lists, single songs, searches, book info and Bible chapters are cached in Redis for
 `CACHE_TTL`. Any song write clears the song caches. If Redis is unreachable the app still
 starts and serves requests from the database (cache errors are logged as warnings), but each
-request then waits up to `REDIS_TIMEOUT`. To run without Redis at all, set `CACHE_TYPE=simple`
+request then waits for the Redis timeout (`REDIS_TIMEOUT`, once for the read and once for the write, about 4 s with the default). To run without Redis at all, set `CACHE_TYPE=simple`
 or `CACHE_TYPE=none`.
 
 ## Running
