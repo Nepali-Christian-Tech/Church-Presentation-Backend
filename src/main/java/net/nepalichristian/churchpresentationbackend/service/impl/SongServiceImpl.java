@@ -9,6 +9,8 @@ import net.nepalichristian.churchpresentationbackend.exception.ResourceNotFoundE
 import net.nepalichristian.churchpresentationbackend.repository.SongRepository;
 import net.nepalichristian.churchpresentationbackend.service.SongService;
 import net.nepalichristian.churchpresentationbackend.specification.SongSpecification;
+import net.nepalichristian.churchpresentationbackend.config.CacheConfig;
+import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
@@ -27,23 +29,27 @@ public class SongServiceImpl implements SongService {
   }
 
   @Override
-  @Cacheable("songs")
+  @Cacheable(CacheConfig.SONGS)
   public List<SongDTO> getAllSongs() {
     return songRepository.findAllByDeletedAtIsNull(BY_ID).stream().map(SongDTO::toDto).toList();
   }
 
   @Override
+  @Cacheable(CacheConfig.SONG_SUMMARIES)
   public List<SongSummaryDTO> getSongSummaries() {
     return songRepository.findAllSummaries();
   }
 
   @Override
+  @Cacheable(CacheConfig.SONG)
   public SongDTO getSong(int id) {
     return SongDTO.toDto(findActive(id));
   }
 
   @Override
   @Transactional
+  @CacheEvict(cacheNames = {CacheConfig.SONGS, CacheConfig.SONG_SUMMARIES, CacheConfig.SONG,
+      CacheConfig.SONG_SEARCH}, allEntries = true)
   public SongDTO createSong(SongDTO songDTO) {
     LocalDateTime now = LocalDateTime.now();
     Song song = new Song();
@@ -55,6 +61,8 @@ public class SongServiceImpl implements SongService {
 
   @Override
   @Transactional
+  @CacheEvict(cacheNames = {CacheConfig.SONGS, CacheConfig.SONG_SUMMARIES, CacheConfig.SONG,
+      CacheConfig.SONG_SEARCH}, allEntries = true)
   public SongDTO updateSong(int id, SongDTO songDTO) {
     Song song = findActive(id);
     applyFields(songDTO, song);
@@ -64,6 +72,8 @@ public class SongServiceImpl implements SongService {
 
   @Override
   @Transactional
+  @CacheEvict(cacheNames = {CacheConfig.SONGS, CacheConfig.SONG_SUMMARIES, CacheConfig.SONG,
+      CacheConfig.SONG_SEARCH}, allEntries = true)
   public void deleteSong(int id) {
     Song song = findActive(id);
     LocalDateTime now = LocalDateTime.now();
@@ -73,6 +83,8 @@ public class SongServiceImpl implements SongService {
   }
 
   @Override
+  @Cacheable(cacheNames = CacheConfig.SONG_SEARCH,
+      key = "#root.methodName + T(java.util.Arrays).toString(#root.args)")
   public List<SongDTO> searchSongsByTitle(String title) {
     Specification<Song> spec = SongSpecification.notDeleted()
         .and(SongSpecification.titleContains(title));
@@ -80,6 +92,8 @@ public class SongServiceImpl implements SongService {
   }
 
   @Override
+  @Cacheable(cacheNames = CacheConfig.SONG_SEARCH,
+      key = "#root.methodName + T(java.util.Arrays).toString(#root.args)")
   public List<SongSummaryDTO> searchSongs(String query) {
     Specification<Song> spec = SongSpecification.notDeleted()
         .and(SongSpecification.anyFieldContains(query));
@@ -89,6 +103,8 @@ public class SongServiceImpl implements SongService {
   }
 
   @Override
+  @Cacheable(cacheNames = CacheConfig.SONG_SEARCH,
+      key = "#root.methodName + T(java.util.Arrays).toString(#root.args)")
   public List<SongDTO> advancedSearch(String title, String songCode, String lyrics) {
     Specification<Song> spec = SongSpecification.notDeleted()
         .and(SongSpecification.titleContains(title))
