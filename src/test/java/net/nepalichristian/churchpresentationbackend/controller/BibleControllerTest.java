@@ -14,9 +14,9 @@ import net.nepalichristian.churchpresentationbackend.dto.BookResponse;
 import net.nepalichristian.churchpresentationbackend.service.BibleService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -27,7 +27,7 @@ class BibleControllerTest {
   @Autowired
   private MockMvc mvc;
 
-  @MockBean
+  @MockitoBean
   private BibleService bibleService;
 
   private static BibleVerseDTO row(long id, int verse, String text, int isTitle) {
