@@ -3,7 +3,7 @@
 Spring Boot REST API that serves the Nepali Bible and Nepali hymns ("bhajan") to the
 Church Presentation Angular frontend, which projects songs and scripture during services.
 
-- Java 21, Spring Boot 3.3, Gradle wrapper
+- Java 25, Spring Boot 4.2, Gradle wrapper
 - PostgreSQL, schema and seed data managed by Liquibase (`src/main/resources/changelog/app_master.xml`)
 - Redis cache (optional at runtime, see [Caching](#caching))
 - OpenAPI docs via springdoc: `/swagger-ui.html` and `/v3/api-docs`
@@ -98,7 +98,7 @@ The defaults in `docker-compose.yml` are for local development only.
 
 ### Locally with Gradle
 
-Requires JDK 21 and a running Postgres (and optionally Redis):
+Requires JDK 25 and a running Postgres (and optionally Redis):
 
 ```bash
 export SPRING_DATASOURCE_USERNAME=user SPRING_DATASOURCE_PASSWORD=password SPRING_DATASOURCE_DBNAME=church_db
@@ -114,10 +114,10 @@ unit tests):
 ./gradlew test
 ```
 
-Without a local JDK 21:
+Without a local JDK 25:
 
 ```bash
-docker run --rm -v "$PWD":/app -w /app eclipse-temurin:21-jdk ./gradlew test --no-daemon
+docker run --rm -v "$PWD":/app -w /app eclipse-temurin:25-jdk ./gradlew test --no-daemon
 ```
 
 ## CI/CD

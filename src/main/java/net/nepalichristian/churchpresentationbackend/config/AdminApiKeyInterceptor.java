@@ -1,6 +1,5 @@
 package net.nepalichristian.churchpresentationbackend.config;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -12,6 +11,7 @@ import net.nepalichristian.churchpresentationbackend.exception.ApiError;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.web.servlet.HandlerInterceptor;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * Protects write requests (POST/PUT/PATCH/DELETE) with a shared admin API key sent in the
