@@ -1,0 +1,14 @@
+.git
+.github
+.gradle
+build
+out
+bin
+.idea
+*.iml
+.vscode
+.env
+.env.*
+*.md
+docker-compose.yml
+dockerfile

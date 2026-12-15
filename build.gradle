@@ -46,3 +46,8 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+// Only build the executable Spring Boot jar (no "-plain" jar) so build/libs has a single artifact.
+tasks.named('jar') {
+    enabled = false
+}
