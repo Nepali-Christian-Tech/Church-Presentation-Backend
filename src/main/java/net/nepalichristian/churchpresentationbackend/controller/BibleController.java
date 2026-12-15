@@ -1,18 +1,20 @@
 package net.nepalichristian.churchpresentationbackend.controller;
 
+import java.util.List;
+import net.nepalichristian.churchpresentationbackend.dto.BibleVerseDTO;
 import net.nepalichristian.churchpresentationbackend.dto.BookResponse;
 import net.nepalichristian.churchpresentationbackend.dto.Verse;
-import net.nepalichristian.churchpresentationbackend.entity.Bible;
 import net.nepalichristian.churchpresentationbackend.service.BibleService;
-import org.springframework.web.bind.annotation.*;
-import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.util.List;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/bible")
-@CrossOrigin("*")
 public class BibleController {
 
   private final BibleService bibleService;
@@ -21,29 +23,30 @@ public class BibleController {
     this.bibleService = bibleService;
   }
 
-  @GetMapping("/{book}/{chapter}")
-  public List<Bible> getVerses(@PathVariable int book, @PathVariable int chapter) {
-    return bibleService.getVersesByBookAndChapter(book, chapter);
+  /** Full rows for a chapter (same JSON shape as before). Chapter 0 is the book introduction. */
+  @GetMapping("/{book:\\d+}/{chapter:\\d+}")
+  public List<BibleVerseDTO> getChapter(@PathVariable int book, @PathVariable int chapter) {
+    return bibleService.getChapter(book, chapter);
   }
 
   @GetMapping("/book-info")
-  public List<BookResponse> getBookInfo(){
+  public List<BookResponse> getBookInfo() {
     return bibleService.getAllBooks();
   }
 
-  // Get verses for a specific book and chapter
-  @GetMapping("/verses/{book}/{chapter}")
-  public List<Verse> getBibleVersesByBookAndChapter(@PathVariable Integer book, @PathVariable Integer chapter) {
-    return bibleService.getVersesByBookAndChapter(book, chapter);
+  /** Compact [{verseNumber, verseText}] list for a chapter. */
+  @GetMapping("/verses/{book:\\d+}/{chapter:\\d+}")
+  public List<Verse> getVerses(@PathVariable int book, @PathVariable int chapter) {
+    return bibleService.getChapter(book, chapter).stream().map(Verse::from).toList();
   }
 
+  /**
+   * Placeholder: no Bible importer exists yet. Previously this wrote the upload to a temp file,
+   * deleted it and reported success, which was misleading.
+   */
   @PostMapping("/upload")
-  public String uploadBible(@RequestParam("file") MultipartFile file) {
-    try {
-      bibleService.loadBibleFromXml(file);
-      return "Bible uploaded successfully!";
-    } catch (IOException e) {
-      return "Failed to upload Bible: " + e.getMessage();
-    }
+  public void uploadBible() {
+    throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED,
+        "Bible upload is not implemented yet");
   }
 }
